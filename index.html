@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Siddiqui AI Hub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    :root{
+      --bg:#050816;
+      --panel:rgba(10,15,30,.62);
+      --panel-2:rgba(10,15,30,.78);
+      --border:rgba(255,255,255,.12);
+      --text:#eaf2ff;
+      --muted:#9aa7c7;
+      --cyan:#00e5ff;
+      --green:#22ff88;
+      --violet:#8b5cf6;
+      --pink:#ff4fd8;
+      --shadow:0 20px 60px rgba(0,0,0,.45);
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      font-family:'Inter',sans-serif;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(0,229,255,.14), transparent 30%),
+        radial-gradient(circle at 80% 10%, rgba(139,92,246,.16), transparent 30%),
+        radial-gradient(circle at 50% 80%, rgba(34,255,136,.08), transparent 25%),
+        linear-gradient(135deg,#050816 0%, #08111f 45%, #06101a 100%);
+      color:var(--text);
+      overflow-x:hidden;
+    }
+    .glass{
+      background:var(--panel);
+      border:1px solid var(--border);
+      backdrop-filter:blur(18px);
+      -webkit-backdrop-filter:blur(18px);
+      box-shadow:var(--shadow);
+    }
+    .glass-strong{ background:var(--panel-2); }
+    .neon{
+      box-shadow:0 0 18px rgba(0,229,255,.35), 0 0 40px rgba(34,255,136,.12);
+    }
+    .neon-border{
+      position:relative;
+      border:1px solid transparent;
+      background:linear-gradient(var(--panel),var(--panel)) padding-box,
+                 linear-gradient(135deg,var(--cyan),var(--green),var(--violet),var(--pink)) border-box;
+    }
+    .grid-bg{
+      background-image:
+        linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px);
+      background-size:40px 40px;
+      mask-image:radial-gradient(circle at center, black 35%, transparent 100%);
+    }
+    .float{ animation:float 8s ease-in-out infinite; }
+    @keyframes float{
+      0%,100%{transform:translateY(0) translateX(0)}
+      50%{transform:translateY(-16px) translateX(10px)}
+    }
+    .pulse-glow{ animation:pulseGlow 2.5s ease-in-out infinite; }
+    @keyframes pulseGlow{
+      0%,100%{box-shadow:0 0 0 0 rgba(0,229,255,.25)}
+      50%{box-shadow:0 0 0 16px rgba(0,229,255,0)}
+    }
+    .scanlines::before{
+      content:"";
+      position:fixed; inset:0;
+      pointer-events:none;
+      background:linear-gradient(to bottom, rgba(255,255,255,.03), transparent 12%, transparent 88%, rgba(255,255,255,.02));
+      mix-blend-mode:screen;
+    }
+    .terminal::after{
+      content:"▍";
+      margin-left:4px;
+      color:var(--green);
+      animation:blink 1s infinite;
+    }
+    @keyframes blink{50%{opacity:0}}
+    .section{display:none}
+    .section.active{display:block}
+    .nav-link.active{color:white; background:rgba(255,255,255,.08)}
+    .fade-up{ animation:fadeUp .7s ease both; }
+    @keyframes fadeUp{
+      from{opacity:0; transform:translateY(20px)}
+      to{opacity:1; transform:translateY(0)}
+    }
+    .page{
+      min-height:100vh;
+      padding-top:84px;
+    }
+    .hero-bg{
+      position:absolute; inset:0;
+      overflow:hidden;
+      pointer-events:none;
+    }
+    .orb{
+      position:absolute; border-radius:999px; filter:blur(18px); opacity:.75;
+      animation:orbit 12s linear infinite;
+    }
+    @keyframes orbit{
+      0%{transform:translate(0,0) scale(1)}
+      25%{transform:translate(50px,-30px) scale(1.08)}
+      50%{transform:translate(0,-60px) scale(.96)}
+      75%{transform:translate(-40px,-20px) scale(1.1)}
+      100%{transform:translate(0,0) scale(1)}
+    }
+    .input{
+      width:100%;
+      background:rgba(255,255,255,.05);
+      border:1px solid rgba(255,255,255,.12);
+      color:white;
+      outline:none;
+      padding:14px 16px;
+      border-radius:14px;
+    }
+    .input:focus{ border-color:rgba(0,229,255,.8); box-shadow:0 0 0 3px rgba(0,229,255,.12); }
+    .btn{
+      transition:.25s ease;
+      transform:translateY(0);
+    }
+    .btn:hover{ transform:translateY(-2px); filter:brightness(1.05); }
+    .chip{ background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.1); }
+  </style>
+</head>
+<body class="scanlines text-white">
+  <div class="fixed inset-0 grid-bg opacity-40 pointer-events-none"></div>
+
+  <header class="fixed top-0 inset-x-0 z-50">
+    <div class="mx-auto max-w-7xl px-4 py-4">
+      <nav class="glass rounded-2xl px-4 py-3 flex items-center justify-between gap-3">
+        <button class="flex items-center gap-3" onclick="showSection('landing')">
+          <div class="w-10 h-10 rounded-xl neon-border flex items-center justify-center pulse-glow">
+            <i class="fa-solid fa-brain text-cyan-300"></i>
+          </div>
+          <div class="text-left">
+            <div class="font-bold">Siddiqui AI Hub</div>
+            <div class="text-xs text-slate-400">Cyber AI Platform</div>
+          </div>
+        </button>
+
+        <div class="hidden md:flex items-center gap-2">
+          <button class="nav-link chip px-4 py-2 rounded-xl" onclick="showSection('landing')">Home</button>
+          <button class="nav-link chip px-4 py-2 rounded-xl" onclick="showSection('auth')">Login</button>
+          <button class="nav-link chip px-4 py-2 rounded-xl" onclick="showSection('dashboard')">Dashboard</button>
+          <button class="nav-link chip px-4 py-2 rounded-xl" onclick="showSection('tools')">AI Tools</button>
+          <button class="nav-link chip px-4 py-2 rounded-xl" onclick="showSection('admin')">Admin</button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button class="chip px-3 py-2 rounded-xl" onclick="toggleTheme()" title="Dark/Light Mode">
+            <i id="themeIcon" class="fa-solid fa-moon"></i>
+          </button>
+          <button class="md:hidden chip px-3 py-2 rounded-xl" onclick="toggleMobileMenu()">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+        </div>
+      </nav>
+
+      <div id="mobileMenu" class="hidden md:hidden mt-3 glass rounded-2xl p-3">
+        <div class="grid gap-2">
+          <button class="chip px-4 py-3 rounded-xl text-left" onclick="showSection('landing')">Home</button>
+          <button class="chip px-4 py-3 rounded-xl text-left" onclick="showSection('auth')">Login / Signup</button>
+          <button class="chip px-4 py-3 rounded-xl text-left" onclick="showSection('dashboard')">Dashboard</button>
+          <button class="chip px-4 py-3 rounded-xl text-left" onclick="showSection('tools')">AI Tools</button>
+          <button class="chip px-4 py-3 rounded-xl text-left" onclick="showSection('admin')">Admin</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-7xl px-4">
+    <!-- LANDING -->
+    <section id="landing" class="section active page">
+      <div class="relative min-h-[calc(100vh-84px)] flex items-center">
+        <div class="hero-bg">
+          <div class="orb float w-72 h-72 bg-cyan-500/20 top-16 left-4"></div>
+          <div class="orb float w-96 h-96 bg-violet-500/20 top-24 right-0" style="animation-delay:-2s"></div>
+          <div class="orb float w-64 h-64 bg-green-400/10 bottom-20 left-1/4" style="animation-delay:-4s"></div>
+        </div>
+        <div class="grid md:grid-cols-2 gap-10 items-center py-12 w-full">
+          <div class="fade-up">
+            <div class="inline-flex items-center gap-2 chip px-4 py-2 rounded-full mb-6">
+              <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
+              AI-powered futuristic platform
+            </div>
+            <h1 class="text-5xl md:text-7xl font-black leading-tight">
+              Build the future with
+              <span class="bg-gradient-to-r from-cyan-300 via-green-300 to-violet-400 bg-clip-text text-transparent">Siddiqui AI Hub</span>
+            </h1>
+            <p class="text-slate-300 mt-6 max-w-xl text-lg">
+              A premium cyber-style AI platform with smart tools, secure auth, dashboards, admin controls, and glassmorphism UI.
+            </p>
+            <div class="flex flex-wrap gap-3 mt-8">
+              <button class="btn px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-green-500 font-semibold" onclick="showSection('auth')">Get Started</button>
+              <button class="btn px-6 py-3 rounded-xl glass border border-white/10" onclick="showSection('tools')">Explore AI Tools</button>
+            </div>
+            <div class="grid grid-cols-3 gap-3 mt-10 max-w-xl">
+              <div class="glass rounded-2xl p-4">
+                <div class="text-2xl font-bold text-cyan-300">99.9%</div>
+                <div class="text-xs text-slate-400">Uptime-ready UI</div>
+              </div>
+              <div class="glass rounded-2xl p-4">
+                <div class="text-2xl font-bold text-green-300">7+</div>
+                <div class="text-xs text-slate-400">AI tools</div>
+              </div>
+              <div class="glass rounded-2xl p-4">
+                <div class="text-2xl font-bold text-violet-300">2FA</div>
+                <div class="text-xs text-slate-400">Security layer</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="fade-up">
+            <div class="neon-border rounded-[28px] p-1">
+              <div class="glass-strong rounded-[26px] p-6 md:p-8">
+                <div class="flex items-center justify-between mb-6">
+                  <div>
+                    <div class="text-sm text-slate-400">Live AI Console</div>
+                    <div class="text-xl font-bold">Neural Core Online</div>
+                  </div>
+                  <div class="w-3 h-3 rounded-full bg-green-400 animate-pulse"></div>
+                </div>
+                <div class="space-y-4">
+                  <div class="glass rounded-2xl p-4">
+                    <div class="text-xs text-slate-400">System Status</div>
+                    <div class="terminal font-mono text-green-300 mt-1">All modules synced</div>
+                  </div>
+                  <div class="grid grid-cols-2 gap-4">
+                    <div class="glass rounded-2xl p-4">
+                      <div class="text-xs text-slate-400">Chat</div>
+                      <div class="text-lg font-semibold">Online</div>
+                    </div>
+                    <div class="glass rounded-2xl p-4">
+                      <div class="text-xs text-slate-400">Security</div>
+                      <div class="text-lg font-semibold">Protected</div>
+                    </div>
+                  </div>
+                  <div class="glass rounded-2xl p-4 h-48 overflow-hidden relative">
+                    <div class="absolute inset-0 opacity-30 bg-[radial-gradient(circle_at_center,rgba(0,229,255,.45),transparent_55%)]"></div>
+                    <div class="relative h-full flex items-end gap-2">
+                      <div class="w-4 bg-cyan-400/80 rounded-t-lg h-20 animate-pulse"></div>
+                      <div class="w-4 bg-green-400/80 rounded-t-lg h-28 animate-pulse"></div>
+                      <div class="w-4 bg-violet-400/80 rounded-t-lg h-16 animate-pulse"></div>
+                      <div class="w-4 bg-pink-400/80 rounded-t-lg h-36 animate-pulse"></div>
+                      <div class="w-4 bg-cyan-400/80 rounded-t-lg h-24 animate-pulse"></div>
+                      <div class="w-4 bg-green-400/80 rounded-t-lg h-40 animate-pulse"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- AUTH -->
+    <section id="auth" class="section page">
+      <div class="grid md:grid-cols-2 gap-6 py-8">
+        <div class="glass rounded-[28px] p-6 md:p-8 fade-up">
+          <h2 class="text-3xl font-bold mb-2">Secure Login</h2>
+          <p class="text-slate-400 mb-6">Email, username, password visibility, social login, and 2FA-ready design.</p>
+          <div class="grid sm:grid-cols-2 gap-4">
+            <input class="input" placeholder="Email or Username">
+            <input class="input" type="password" id="authPassword" placeholder="Password">
+          </div>
+          <div class="flex items-center justify-between mt-4 text-sm text-slate-400">
+            <label class="flex items-center gap-2"><input type="checkbox"> Remember me</label>
+            <button class="text-cyan-300" onclick="togglePassword('authPassword')">Show/Hide</button>
+          </div>
+          <div class="grid sm:grid-cols-2 gap-3 mt-6">
+            <button class="btn px-5 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-violet-500 font-semibold">Login</button>
+            <button class="btn px-5 py-3 rounded-xl glass" onclick="showSection('forgot')">Forgot Password</button>
+          </div>
+          <div class="grid grid-cols-4 gap-3 mt-6">
+            <button class="chip py-3 rounded-xl"><i class="fa-brands fa-google"></i></button>
+            <button class="chip py-3 rounded-xl"><i class="fa-brands fa-github"></i></button>
+            <button class="chip py-3 rounded-xl"><i class="fa-brands fa-facebook"></i></button>
+            <button class="chip py-3 rounded-xl"><i class="fa-brands fa-x-twitter"></i></button>
+          </div>
+        </div>
+
+        <div class="glass rounded-[28px] p-6 md:p-8 fade-up">
+          <h2 class="text-3xl font-bold mb-2">Signup System</h2>
+          <p class="text-slate-400 mb-6">Premium registration with CAPTCHA, security consent, and verification badge flow.</p>
+          <div class="grid sm:grid-cols-2 gap-4">
+            <input class="input" placeholder="Username">
+            <input class="input" placeholder="Full Name">
+            <input class="input sm:col-span-2" placeholder="Email Address">
+            <input class="input" type="password" placeholder="Create Password">
+            <input class="input" type="password" placeholder="Confirm Password">
+          </div>
+          <div class="flex flex-wrap gap-3 mt-4 text-sm">
+            <span class="chip px-3 py-2 rounded-full">CAPTCHA Enabled</span>
+            <span class="chip px-3 py-2 rounded-full">2FA Ready</span>
+            <span class="chip px-3 py-2 rounded-full">Session Management</span>
+          </div>
+          <button class="btn px-6 py-3 rounded-xl bg-gradient-to-r from-green-500 to-cyan-500 font-semibold mt-6">Create Account</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- FORGOT -->
+    <section id="forgot" class="section page">
+      <div class="max-w-xl mx-auto py-16">
+        <div class="glass rounded-[28px] p-8 fade-up">
+          <h2 class="text-3xl font-bold mb-2">Reset Password</h2>
+          <p class="text-slate-400 mb-6">Enter your email to receive a secure reset link.</p>
+          <input class="input mb-4" placeholder="Email Address">
+          <button class="btn px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-green-500 font-semibold w-full">Send Reset Link</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- DASHBOARD -->
+    <section id="dashboard" class="section page">
+      <div class="py-8 grid gap-6">
+        <div class="glass rounded-[28px] p-6 md:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6 fade-up">
+          <div class="flex items-center gap-4">
+            <div class="w-16 h-16 rounded-2xl neon-border flex items-center justify-center">
+              <i class="fa-solid fa-user-astronaut text-2xl text-cyan-300"></i>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h2 class="text-3xl font-bold">Yasir Hussain</h2>
+                <span class="chip px-3 py-1 rounded-full text-xs text-green-300 border border-green-400/30">Verified</span>
+              </div>
+              <p class="text-slate-400">Premium user dashboard • Online now</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-3">
+            <button class="chip px-4 py-2 rounded-xl">Profile</button>
+            <button class="chip px-4 py-2 rounded-xl">Security</button>
+            <button class="chip px-4 py-2 rounded-xl">Settings</button>
+          </div>
+        </div>
+
+        <div class="grid md:grid-cols-4 gap-4">
+          <div class="glass rounded-2xl p-5"><div class="text-slate-400 text-sm">Sessions</div><div class="text-3xl font-bold text-cyan-300">1,248</div></div>
+          <div class="glass rounded-2xl p-5"><div class="text-slate-400 text-sm">AI Requests</div><div class="text-3xl font-bold text-green-300">8,419</div></div>
+          <div class="glass rounded-2xl p-5"><div class="text-slate-400 text-sm">Security Score</div><div class="text-3xl font-bold text-violet-300">98%</div></div>
+          <div class="glass rounded-2xl p-5"><div class="text-slate-400 text-sm">Uptime</div><div class="text-3xl font-bold text-pink-300">99.9%</div></div>
+        </div>
+
+        <div class="grid lg:grid-cols-3 gap-6">
+          <div class="glass rounded-[28px] p-6 lg:col-span-2">
+            <h3 class="text-xl font-bold mb-4">Recent Activity</h3>
+            <div class="space-y-4">
+              <div class="chip rounded-2xl p-4 flex items-center justify-between"><span>AI code generator used</span><span class="text-slate-400 text-sm">2 min ago</span></div>
+              <div class="chip rounded-2xl p-4 flex items-center justify-between"><span>Security settings updated</span><span class="text-slate-400 text-sm">18 min ago</span></div>
+              <div class="chip rounded-2xl p-4 flex items-center justify-between"><span>New download completed</span><span class="text-slate-400 text-sm">45 min ago</span></div>
+            </div>
+          </div>
+          <div class="glass rounded-[28px] p-6">
+            <h3 class="text-xl font-bold mb-4">Notifications</h3>
+            <div class="space-y-3 text-sm">
+              <div class="chip rounded-2xl p-4">2FA enabled for your account</div>
+              <div class="chip rounded-2xl p-4">New login detected from Chrome</div>
+              <div class="chip rounded-2xl p-4">Backup completed successfully</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TOOLS -->
+    <section id="tools" class="section page">
+      <div class="py-8">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6 fade-up">
+          <div>
+            <h2 class="text-4xl font-black">AI Tools</h2>
+            <p class="text-slate-400 mt-2">All-in-one intelligent workstation for modern creators.</p>
+          </div>
+          <div class="glass rounded-2xl px-4 py-3 w-full md:w-96">
+            <i class="fa-solid fa-magnifying-glass text-slate-400 mr-2"></i>
+            <span class="text-slate-400">Search tools, docs, blog, FAQ...</span>
+          </div>
+        </div>
+        <div class="grid sm:grid-cols-2 xl:grid-cols-3 gap-4">
+          <div class="glass rounded-[24px] p-5"><i class="fa-solid fa-comments text-cyan-300 text-2xl"></i><h3 class="text-xl font-semibold mt-4">AI Chat Assistant</h3><p class="text-slate-400 mt-2">Smart conversational help with context-aware responses.</p></div>
+          <div class="glass rounded-[24px] p-5"><i class="fa-solid fa-image text-green-300 text-2xl"></i><h3 class="text-xl font-semibold mt-4">AI Image Generator</h3><p class="text-slate-400 mt-2">Generate futuristic visuals and cyber concepts.</p></div>
+          <div class="glass rounded-[24px] p-5"><i class="fa-solid fa-code text-violet-300 text-2xl"></i><h3 class="text-xl font-semibold mt-4">AI Code Generator</h3><p class="text-slate-400 mt-2">Create clean snippets and applicati
